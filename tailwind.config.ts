@@ -10,8 +10,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Inter', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
+        body: ['PT Sans', 'sans-serif'],
+        headline: ['Playfair Display', 'serif'],
         code: ['monospace'],
       },
       colors: {
@@ -87,6 +87,19 @@ export default {
           to: {
             height: '0',
           },
+        },
+        'joda-to-joga-d': {
+          '0%, 40%': { opacity: '1', transform: 'translateY(0)' },
+          '60%, 100%': { opacity: '0', transform: 'translateY(10px)' },
+        },
+        'joda-to-joga-g': {
+          '0%, 40%': { opacity: '0', transform: 'translateY(-10px)' },
+          '60%, 100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'aura-glow': {
+          '0%': { transform: 'scale(1)', opacity: '0.5' },
+          '50%': { transform: 'scale(1.05)', opacity: '0.7' },
+          '100%': { transform: 'scale(1)', opacity: '0.5' },
         },
       },
       animation: {
