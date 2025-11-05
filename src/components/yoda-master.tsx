@@ -6,30 +6,38 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 type YodaMasterProps = {
   level: number;
   guidance: string | null;
+  isMeditating?: boolean;
 };
 
-export function YodaMaster({ level, guidance }: YodaMasterProps) {
+export function YodaMaster({ level, guidance, isMeditating = false }: YodaMasterProps) {
   const auraColor = LEVEL_AURAS[level as keyof typeof LEVEL_AURAS] || LEVEL_AURAS[1];
   const yodaImage = PlaceHolderImages.find(p => p.id === 'yoda');
+  const yodaMeditatingImage = PlaceHolderImages.find(p => p.id === 'yoda-meditating');
+
+  const imageToShow = isMeditating ? yodaMeditatingImage : yodaImage;
 
   return (
     <div className="relative flex flex-col items-center justify-center p-4">
       <div
-        className="absolute inset-0 -z-10 animate-[aura-glow_6s_ease-in-out_infinite] rounded-full blur-3xl"
+        className={cn(
+          "absolute inset-0 -z-10 rounded-full blur-3xl",
+          isMeditating ? "animate-[aura-glow_3s_ease-in-out_infinite]" : "animate-[aura-glow_6s_ease-in-out_infinite]"
+        )}
         style={{
           backgroundColor: auraColor,
           boxShadow: `0 0 120px 60px ${auraColor}`,
         }}
       />
       <div className="text-primary w-48 h-48 md:w-64 md:h-64 relative">
-        {yodaImage && (
+        {imageToShow && (
             <Image 
-                src={yodaImage.imageUrl} 
-                alt={yodaImage.description} 
+                src={imageToShow.imageUrl} 
+                alt={imageToShow.description} 
                 width={256} 
                 height={256} 
-                className="object-cover rounded-full"
-                data-ai-hint={yodaImage.imageHint}
+                className={cn("object-cover rounded-full", isMeditating && "animate-pulse")}
+                data-ai-hint={imageToShow.imageHint}
+                priority
             />
         )}
       </div>
