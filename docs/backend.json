@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Master Joga application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address for login and communication.",
+          "format": "email"
+        },
+        "isPremium": {
+          "type": "boolean",
+          "description": "Indicates whether the user has a premium subscription."
+        },
+        "reminderEnabled": {
+          "type": "boolean",
+          "description": "Indicates whether meditation reminders are enabled for the user."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "isPremium",
+        "reminderEnabled"
+      ]
+    },
+    "MeditationSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MeditationSession",
+      "type": "object",
+      "description": "Represents a single meditation session for a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MeditationSession entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N MeditationSession)"
+        },
+        "meditationType": {
+          "type": "string",
+          "description": "Type of meditation performed (e.g., Relaxation, Dynamic)."
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "Duration of the meditation session in minutes."
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Timestamp indicating when the meditation session started.",
+          "format": "date-time"
+        },
+        "stillnessScore": {
+          "type": "number",
+          "description": "Score representing user's stillness during meditation (tracked via accelerometer)."
+        },
+        "yodaFeedback": {
+          "type": "string",
+          "description": "Yoda's feedback provided to the user after the meditation session."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "meditationType",
+        "durationMinutes",
+        "startTime",
+        "stillnessScore",
+        "yodaFeedback"
+      ]
+    },
+    "MeditationType": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MeditationType",
+      "type": "object",
+      "description": "Represents a type of meditation available in the app.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MeditationType entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the meditation type (e.g., Relaxation, Dynamic)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the meditation type and its benefits."
+        },
+        "audioUri": {
+          "type": "string",
+          "description": "URI of the audio file associated with this meditation type.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "audioUri"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles, including email, premium status, and reminder preferences. Path-based ownership enforces that only the authenticated user can access their profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/meditationSessions/{sessionId}",
+        "definition": {
+          "entityName": "MeditationSession",
+          "schema": {
+            "$ref": "#/backend/entities/MeditationSession"
+          },
+          "description": "Stores meditation sessions for each user. This hierarchical structure ensures that only the user can access their meditation session data. Includes fields for meditation type, duration, start time, stillness score, and Yoda's feedback.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique identifier of the meditation session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/meditationTypes/{meditationTypeId}",
+        "definition": {
+          "entityName": "MeditationType",
+          "schema": {
+            "$ref": "#/backend/entities/MeditationType"
+          },
+          "description": "Stores different types of meditations available in the app. This collection is publicly readable to allow users to browse available meditations.",
+          "params": [
+            {
+              "name": "meditationTypeId",
+              "description": "The unique identifier of the meditation type."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Master Joga application, focusing on user data, meditation sessions, and meditation types. The structure prioritizes authorization independence and efficient data retrieval.\n\n*   **Users Collection:** Stores user profiles, including premium status and reminder preferences. Path-based ownership (`/users/{userId}`) ensures that only the authenticated user can access their profile data. This also supports the QAP for listing resources, since a user can only list their own data.\n*   **Meditation Sessions Collection:** Each user has their own collection of meditation sessions. This hierarchical structure `/users/{userId}/meditationSessions/{sessionId}` provides path-based ownership and allows the app to securely store and retrieve a user's meditation history. This also supports the QAP for listing resources, since a user can only list their own data.\n*   **Meditation Types Collection:** A root-level collection storing different meditation types. This collection can be read by all users to display available meditation options. Security rules can restrict write access to authorized admin users only.\n\nThis structure ensures authorization independence because access control is based on path-based ownership and existence checks. Denormalization is not explicitly needed in this design, as the primary access control relies on the user's ID being present in the path. This approach simplifies the security rules and makes the application more secure and maintainable."
+  }
+}
